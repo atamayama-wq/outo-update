@@ -9,8 +9,12 @@ claude_model: claude-sonnet-4-6
 
 # Slack settings
 slack:
-  # Channel ID to post the daily summary (e.g. C01234ABCDE)
-  post_channel: "YOUR_POST_CHANNEL_ID"
+  # Post the summary as a DM to this Slack display name / real name.
+  # The bot will look up the user and open a DM conversation.
+  post_dm_to: "AsahiTamayama"
+
+  # (Optional) Fallback channel ID if DM lookup fails
+  # post_channel: "YOUR_POST_CHANNEL_ID"
 
   # Channel IDs to monitor for messages
   watch_channels:

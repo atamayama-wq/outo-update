@@ -287,6 +287,29 @@ def generate_summary(anthropic_client: anthropic.Anthropic, prompt: str, model: 
 # Post to Slack
 # ---------------------------------------------------------------------------
 
+def resolve_dm_channel(client: WebClient, display_name: str) -> str:
+    """Look up a user by display name / real name and open a DM channel."""
+    try:
+        result = client.users_list()
+        members = result.get("members", [])
+        target_lower = display_name.lower().replace(" ", "")
+        for member in members:
+            profile = member.get("profile", {})
+            candidates = [
+                profile.get("display_name", ""),
+                profile.get("real_name", ""),
+                profile.get("display_name_normalized", ""),
+                profile.get("real_name_normalized", ""),
+            ]
+            for c in candidates:
+                if c.lower().replace(" ", "") == target_lower:
+                    dm = client.conversations_open(users=member["id"])
+                    return dm["channel"]["id"]
+    except SlackApiError as e:
+        log.error("Failed to resolve DM for %s: %s", display_name, e.response["error"])
+    raise ValueError(f"Slack user not found: {display_name!r}")
+
+
 def post_summary(client: WebClient, channel: str, date_str: str, summary: str) -> None:
     header = f":bar_chart: *{date_str} 日次サマリ*\n"
     full_text = header + summary
@@ -327,8 +350,17 @@ def main() -> None:
     anthropic_client = anthropic.Anthropic(api_key=anthropic_key)
 
     model = cfg.get("claude_model", "claude-sonnet-4-6")
-    post_channel = cfg["slack"]["post_channel"]
-    watch_channels: list[str] = cfg["slack"].get("watch_channels", [])
+    slack_cfg = cfg["slack"]
+    watch_channels: list[str] = slack_cfg.get("watch_channels", [])
+
+    # Resolve posting destination: DM takes priority over channel
+    dm_target: Optional[str] = slack_cfg.get("post_dm_to")
+    if dm_target:
+        log.info("Resolving DM channel for user: %s", dm_target)
+        post_channel = resolve_dm_channel(slack_client, dm_target)
+        log.info("  -> DM channel: %s", post_channel)
+    else:
+        post_channel = slack_cfg["post_channel"]
     notion_db_ids: list[str] = cfg.get("notion", {}).get("database_ids", [])
     since_hours: int = args.since_hours if args.since_hours > 0 else cfg.get("since_hours", 24)
 
