@@ -1,0 +1,5 @@
+anthropic>=0.40.0
+slack-sdk>=3.33.0
+notion-client>=2.2.1
+requests>=2.32.0
+pyyaml>=6.0.2

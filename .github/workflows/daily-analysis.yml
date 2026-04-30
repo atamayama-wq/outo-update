@@ -1,0 +1,48 @@
+name: Daily Company Analysis
+
+on:
+  schedule:
+    # 19:00 JST = 10:00 UTC
+    - cron: "0 10 * * *"
+  workflow_dispatch:
+    inputs:
+      since_hours:
+        description: "Fetch data from the last N hours"
+        required: false
+        default: "24"
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: Analyze & Post Summary
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run daily analysis
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          FELLOW_API_KEY: ${{ secrets.FELLOW_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CONFIG_PATH: config.yaml
+        run: |
+          if [ -n "${{ github.event.inputs.since_hours }}" ]; then
+            python scripts/daily_analysis.py --since-hours "${{ github.event.inputs.since_hours }}"
+          else
+            python scripts/daily_analysis.py
+          fi

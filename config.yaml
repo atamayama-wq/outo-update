@@ -1,0 +1,29 @@
+# Daily Analysis Configuration
+# Edit this file to match your workspace setup.
+
+# How many hours back to look for data
+since_hours: 24
+
+# Claude model to use for summarization
+claude_model: claude-sonnet-4-6
+
+# Slack settings
+slack:
+  # Channel ID to post the daily summary (e.g. C01234ABCDE)
+  post_channel: "YOUR_POST_CHANNEL_ID"
+
+  # Channel IDs to monitor for messages
+  watch_channels:
+    - "CHANNEL_ID_1"   # e.g. #general
+    - "CHANNEL_ID_2"   # e.g. #engineering
+    - "CHANNEL_ID_3"   # e.g. #product
+
+# Notion settings (optional)
+# Leave database_ids empty to auto-search all recently edited pages
+notion:
+  database_ids: []
+    # - "YOUR_DATABASE_ID_1"
+    # - "YOUR_DATABASE_ID_2"
+
+# Fellow settings are configured via FELLOW_API_KEY env var only.
+# No additional config needed here unless you want to filter by workspace.
