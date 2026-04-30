@@ -1,33 +1,33 @@
-# Daily Analysis Configuration
-# Edit this file to match your workspace setup.
+# ============================================================
+# 日次サマリ 設定ファイル
+# ここを編集するだけで動作をカスタマイズできます
+# ============================================================
 
-# How many hours back to look for data
+# 何時間前までのデータを取得するか（デフォルト: 24時間）
 since_hours: 24
 
-# Claude model to use for summarization
+# 使用するClaudeモデル（変更不要）
 claude_model: claude-sonnet-4-6
 
-# Slack settings
+# ------------------------------------------------------------
+# Slack 設定
+# ------------------------------------------------------------
 slack:
-  # Post the summary as a DM to this Slack display name / real name.
-  # The bot will look up the user and open a DM conversation.
+  # サマリを送るSlackユーザーの表示名（変更する場合はここを編集）
   post_dm_to: "AsahiTamayama"
 
-  # (Optional) Fallback channel ID if DM lookup fails
-  # post_channel: "YOUR_POST_CHANNEL_ID"
-
-  # Channel IDs to monitor for messages
+  # 監視するチャンネルのID一覧
+  # ※ チャンネルIDの調べ方: Slackでチャンネルを右クリック →「チャンネルの詳細を表示」→ 一番下に記載
   watch_channels:
-    - "CHANNEL_ID_1"   # e.g. #general
-    - "CHANNEL_ID_2"   # e.g. #engineering
-    - "CHANNEL_ID_3"   # e.g. #product
+    - "CHANNEL_ID_1"   # 例: #general
+    - "CHANNEL_ID_2"   # 例: #engineering
+    - "CHANNEL_ID_3"   # 例: #product
 
-# Notion settings (optional)
-# Leave database_ids empty to auto-search all recently edited pages
+# ------------------------------------------------------------
+# Notion 設定（オプション）
+# ------------------------------------------------------------
+# database_ids を空にすると、最近更新されたページを自動検索します
 notion:
   database_ids: []
-    # - "YOUR_DATABASE_ID_1"
-    # - "YOUR_DATABASE_ID_2"
-
-# Fellow settings are configured via FELLOW_API_KEY env var only.
-# No additional config needed here unless you want to filter by workspace.
+  # 特定のデータベースだけ見たい場合はIDを追加:
+  # - "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
